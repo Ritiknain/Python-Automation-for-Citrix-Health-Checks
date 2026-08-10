@@ -1,5 +1,33 @@
 import os
 import subprocess
+from datetime import datetime
+import sqlite3
+
+def init_db():
+    conn = sqlite3.connect("health.db")
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS health_checks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_time TEXT,
+            vda_name TEXT,
+            status TEXT
+        )
+    """)
+    conn.commit()
+    return conn
+
+def save_results(conn, vda_results):
+    cursor = conn.cursor()
+    run_time = datetime.now().isoformat()
+    for vda, status in vda_results.items():
+        cursor.execute("""
+            INSERT INTO health_checks (run_time, vda_name, status)
+            VALUES (?, ?, ?)
+        """, (run_time, vda, status))
+    conn.commit()
+
+
 
 def ping_vdas(vdas):
     results = {}
@@ -49,6 +77,12 @@ def print_report(log_data,vdas):
     worst = max(log_data, key=log_data.get)
     print(f"Worst file: {worst} with {log_data[worst]} errors")
 
-vdas = ["VDA01", "VDA02", "google.com", "VDA03"]
 
+
+vdas = ["VDA01", "VDA02", "google.com", "VDA03"]
+conn = init_db()
+vda_results = ping_vdas(vdas)
+save_results(conn, vda_results)
 print_report(scan_logs("logs"), vdas)
+conn.close()
+
