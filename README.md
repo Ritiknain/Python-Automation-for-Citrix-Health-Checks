@@ -1,16 +1,18 @@
 # Citrix Health Automation
 
-A Python automation tool that simplifies routine Citrix health monitoring by automating VDA connectivity checks and log file analysis.
+A Python-based automation project for performing basic Citrix environment health checks.
+
+The project checks VDA connectivity, scans log files for errors, stores VDA health-check results in a SQLite database, and generates a simple historical uptime report.
 
 ## Features
 
-- Ping multiple VDAs to verify connectivity
-- Scan log files for `ERROR` entries
-- Count errors in each log file
-- Identify the log file with the highest number of errors
-- Generate a concise health report
-
----
+* Ping VDA servers and check connectivity
+* Scan `.log` files automatically
+* Count `ERROR` entries in log files
+* Identify the log file with the highest number of errors
+* Store VDA health-check results in SQLite
+* Track historical VDA availability
+* Generate a VDA uptime history report
 
 ## Project Structure
 
@@ -18,108 +20,178 @@ A Python automation tool that simplifies routine Citrix health monitoring by aut
 Citrix-health-automation/
 │
 ├── health_monitor.py
+├── check_history.py
+├── health.db
 ├── README.md
+│
 └── logs/
     ├── broker.log
     ├── citrix.log
     └── vda.log
 ```
 
----
+## How It Works
 
-## Sample Output
+### 1. Health Monitoring
+
+`health_monitor.py` performs the main health checks.
 
 ```text
-========================================
-      CITRIX HEALTH CHECK
-========================================
+VDA List
+   ↓
+Ping VDAs
+   ↓
+Online / Unreachable
+   ↓
+Store results in SQLite
+   ↓
+Scan log files
+   ↓
+Count ERROR entries
+   ↓
+Generate health report
+```
+
+### 2. Health Check History
+
+The VDA health-check results are stored in a SQLite database.
+
+Each health check records:
+
+* VDA name
+* Health status
+* Time of the check
+
+The database contains a `health_checks` table with the following fields:
+
+```text
+id
+run_time
+vda_name
+status
+```
+
+### 3. Uptime History Report
+
+`check_history.py` reads the stored health-check data from SQLite and generates a simple historical report.
+
+Example:
+
+```text
+=== VDA Uptime Report ===
+
+VDA01           | Total checks: 2 | Times down: 2
+VDA02           | Total checks: 2 | Times down: 2
+VDA03           | Total checks: 1 | Times down: 1
+```
+
+This helps identify VDAs that have been unreachable during previous health checks.
+
+## Example Health Report
+
+```text
+=== Citrix health check ===
 
 Ping Status of VDAs:
 
-google.com      - Online
-VDA01           - Unreachable
-VDA02           - Unreachable
-VDA03           - Unreachable
+VDA01           — Unreachable
+VDA02           — Unreachable
+VDA03           — Online
 
 === Log Error Report ===
 
 broker.log      - 2 ERRORS
-citrix.log      - 3 ERRORS
+citrix.log      - 5 ERRORS
 vda.log         - 1 ERROR
 
-Worst file: citrix.log with 3 errors
+Worst file: citrix.log with 5 errors
 ```
 
----
+## How to Run
 
-## Technologies Used
-
-- Python 3
-- os
-- subprocess
-- requests
-
----
-
-## How It Works
-
-1. Reads the list of VDAs defined in the script.
-2. Pings each VDA to verify connectivity.
-3. Scans all `.log` files in the `logs` folder.
-4. Counts the number of `ERROR` entries in each log file.
-5. Identifies the log file with the highest number of errors.
-6. Displays a summarized health report.
-
----
-
-## Getting Started
-
-### Clone the repository
-
-```bash
-git clone https://github.com/Ritiknain/Citrix-health-automation.git
-```
-
-### Navigate to the project
-
-```bash
-cd Citrix-health-automation
-```
-
-### Run the script
+### Run the Health Monitor
 
 ```bash
 python health_monitor.py
 ```
 
----
+This will:
 
-## Note
+1. Check VDA connectivity
+2. Scan the log files
+3. Count errors
+4. Save VDA health results to SQLite
+5. Display the health report
 
-- This project uses **sample VDA names** and **sample log files** for demonstration purposes.
-- The script is designed for **Windows** and uses the Windows `ping` command (`ping -n 1`).
-- It can be extended to integrate with real Citrix environments using PowerShell or the Citrix SDK.
+### Check VDA History
 
----
+After running the health monitor, run:
+
+```bash
+python check_history.py
+```
+
+This reads the stored SQLite data and displays the total number of checks and the number of times each VDA was unreachable.
+
+## Technologies Used
+
+* Python
+* SQLite
+* `os`
+* `subprocess`
+* `datetime`
+
+All modules currently used in the project are part of Python's standard library.
+
+## Database
+
+The project uses a SQLite database named:
+
+```text
+health.db
+```
+
+The database stores the results of each VDA health check.
+
+Example:
+
+```text
+health_checks
+-----------------------------------------
+id | run_time | vda_name | status
+-----------------------------------------
+1  | ...      | VDA01    | Unreachable
+2  | ...      | VDA02    | Unreachable
+3  | ...      | VDA03    | Online
+```
+
+## Current Status
+
+* [x] VDA connectivity check
+* [x] Log file scanning
+* [x] Error counting
+* [x] SQLite health-check history
+* [x] VDA uptime history report
 
 ## Roadmap
 
-- [ ] SQLite — store health check history and track trends
-- [ ] Slack alerts — notify when VDAs go unreachable
-- [ ] Windows Task Scheduler — run automatically every 15 minutes
-- [ ] Claude AI — diagnose errors and suggest fixes
+* [ ] Slack alerts
+* [ ] PowerShell Citrix SDK integration
+* [ ] Automated scheduled health checks
+* [ ] CSV reporting
+* [ ] Historical health dashboard
+* [ ] Automated error diagnosis
 
----
+## Note
 
-## Contributing
+This project currently uses sample VDA names and sample log files for demonstration and learning purposes.
 
-Contributions, suggestions, and improvements are welcome. Feel free to fork the repository and submit a pull request.
-
----
+The goal is to gradually extend the project toward real-world Citrix infrastructure monitoring and automation.
 
 ## Author
 
 **Ritik Nain**
 
-- GitHub: https://github.com/Ritiknain
-- LinkedIn: https://www.linkedin.com/in/ritik-nain/
+GitHub: https://github.com/Ritiknain
+
+LinkedIn: https://www.linkedin.com/in/ritik-nain/
