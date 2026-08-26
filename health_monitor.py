@@ -2,6 +2,7 @@ import os
 import subprocess
 from datetime import datetime
 import sqlite3
+from slack_alerts import check_and_alert
 
 def init_db():
     conn = sqlite3.connect("health.db")
@@ -83,6 +84,7 @@ vdas = ["VDA01", "VDA02", "google.com", "VDA03"]
 conn = init_db()
 vda_results = ping_vdas(vdas)
 save_results(conn, vda_results)
-print_report(scan_logs("logs"), vdas)
+log_results = scan_logs("logs")
+print_report(log_results, vdas)
+check_and_alert(vda_results, log_results)
 conn.close()
-
