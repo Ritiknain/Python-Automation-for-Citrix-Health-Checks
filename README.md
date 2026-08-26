@@ -2,7 +2,7 @@
 
 A Python-based automation project for performing basic Citrix environment health checks.
 
-The project checks VDA connectivity, scans log files for errors, stores VDA health-check results in a SQLite database, and generates a simple historical uptime report.
+The project checks VDA connectivity, scans log files for errors, stores VDA health-check results in a SQLite database, generates a simple historical uptime report, and sends real-time Slack alerts when issues are detected.
 
 ## Features
 
@@ -13,6 +13,7 @@ The project checks VDA connectivity, scans log files for errors, stores VDA heal
 * Store VDA health-check results in SQLite
 * Track historical VDA availability
 * Generate a VDA uptime history report
+* Send real-time Slack alerts when a VDA is down or error counts are high
 
 ## Project Structure
 
@@ -21,7 +22,10 @@ Citrix-health-automation/
 │
 ├── health_monitor.py
 ├── check_history.py
+├── slack_alerts.py
 ├── health.db
+├── .env
+├── .gitignore
 ├── README.md
 │
 └── logs/
@@ -50,6 +54,8 @@ Scan log files
 Count ERROR entries
    ↓
 Generate health report
+   ↓
+Check thresholds → Send Slack alert if needed
 ```
 
 ### 2. Health Check History
@@ -87,6 +93,15 @@ VDA03           | Total checks: 1 | Times down: 1
 
 This helps identify VDAs that have been unreachable during previous health checks.
 
+### 4. Slack Alerting
+
+`slack_alerts.py` sends a real-time alert to a Slack channel via an incoming webhook whenever:
+
+* A VDA is unreachable, or
+* A log file has 3 or more errors
+
+The webhook URL is stored in a `.env` file (excluded from version control) and loaded using `python-dotenv`, so no credentials are hardcoded or pushed to GitHub.
+
 ## Example Health Report
 
 ```text
@@ -105,6 +120,8 @@ citrix.log      - 5 ERRORS
 vda.log         - 1 ERROR
 
 Worst file: citrix.log with 5 errors
+
+Alert sent to Slack.
 ```
 
 ## How to Run
@@ -122,6 +139,7 @@ This will:
 3. Count errors
 4. Save VDA health results to SQLite
 5. Display the health report
+6. Send a Slack alert if a VDA is down or errors are high
 
 ### Check VDA History
 
@@ -133,15 +151,29 @@ python check_history.py
 
 This reads the stored SQLite data and displays the total number of checks and the number of times each VDA was unreachable.
 
+## Setup
+
+Create a `.env` file in the project root with your Slack webhook URL:
+
+```text
+SLACK_WEBHOOK_URL=your_webhook_url_here
+```
+
+Install dependencies:
+
+```bash
+pip install requests python-dotenv
+```
+
 ## Technologies Used
 
 * Python
 * SQLite
+* `requests`
+* `python-dotenv`
 * `os`
 * `subprocess`
 * `datetime`
-
-All modules currently used in the project are part of Python's standard library.
 
 ## Database
 
@@ -172,10 +204,10 @@ id | run_time | vda_name | status
 * [x] Error counting
 * [x] SQLite health-check history
 * [x] VDA uptime history report
+* [x] Slack alerts
 
 ## Roadmap
 
-* [ ] Slack alerts
 * [ ] PowerShell Citrix SDK integration
 * [ ] Automated scheduled health checks
 * [ ] CSV reporting
